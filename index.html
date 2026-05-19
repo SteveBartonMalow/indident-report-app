@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Barton Malow | Incident Reporting</title>
+  <style>
+    :root {
+      --bm-blue:#00263A; --bm-orange:#E35205; --bm-white:#FFFFFF; --bm-text:#1A1A1A;
+      --bm-steel:#4F758B; --bm-rebar:#A5BAC9; --bm-slate:#7A97AB; --bm-craftsman:#264061;
+      --bm-rebar-20:rgba(165,186,201,0.20);
+      --bm-bg:#F4F6F8; --bm-surface:#FFFFFF; --bm-border:#A5BAC9;
+      --t-yellow:#FFB71B; --t-blue:#009ADE; --t-green:#6BA43A; --t-red:#C40D3C;
+      --radius:3px; --shadow:0 1px 3px rgba(0,0,0,0.10);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'URW DIN', Arial, sans-serif;
+      background: var(--bm-bg);
+      color: var(--bm-text);
+      min-height: 100vh;
+    }
+    /* HEADER */
+    header {
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      border-bottom: 3px solid var(--bm-orange);
+    }
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-mark {
+      width: 38px;
+      height: 38px;
+      background: var(--bm-orange);
+      border-radius: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 18px;
+      color: #fff;
+      letter-spacing: -1px;
+    }
+    .header-title {
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.04em;
+      color: var(--bm-white);
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--bm-rebar);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    nav {
+      display: flex;
+      gap: 4px;
+    }
+    nav button {
+      background: transparent;
+      border: none;
+      color: var(--bm-rebar);
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 8px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    nav button:hover, nav button.active {
+      background: rgba(255,255,255,0.10);
+      color: var(--bm-white);
+    }
+    nav button.active {
+      border-bottom: 2px solid var(--bm-orange);
+    }
+    /* MAIN */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    /* SECTION HEADER */
+    .section-header {
+      border-top: 2px solid var(--bm-orange);
+      padding-top: 10px;
+      margin-bottom: 24px;
+    }
+    .section-header h2 {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 18px;
+      color: var(--bm-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .section-header p {
+      color: var(--bm-steel);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    /* KPI CARDS */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .kpi-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+      border-top: 3px solid var(--bm-blue);
+    }
+    .kpi-card.orange { border-top-color: var(--bm-orange); }
+    .kpi-card.green { border-top-color: var(--t-green); }
+    .kpi-card.red { border-top-color: var(--t-red); }
+    .kpi-card.yellow { border-top-color: var(--t-yellow); }
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bm-steel);
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-family: 'Industry Black', 'Arial Black', Arial, sans-serif;
+      font-size: 36px;
+      color: var(--bm-blue);
+      line-height: 1;
+    }
+    .kpi-card.orange .kpi-value { color: var(--bm-orange); }
+    .kpi-card.green .kpi-value { color: var(--t-green); }
+    .kpi-card.red .kpi-value { color: var(--t-red); }
+    .kpi-card.yellow .kpi-value { color: var(--t-yellow); }
+    /* CHARTS ROW */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    @media(max-width: 768px) { .charts-row { grid-template-columns: 1fr; } }
+    .chart-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 24px;
+    }
+    .chart-title {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bm-blue);
+      margin-bottom: 16px;
+    }
+    canvas { width: 100% !important; }
+    /* RECENT TABLE */
+    .table-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-card-header {
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      padding: 12px 20px;
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    thead th {
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 11px;
+      padding: 10px 16px;
+      text-align: left;
+    }
+    tbody tr:nth-child(even) { background: var(--bm-rebar-20); }
+    tbody tr:hover { background: rgba(0,38,58,0.06); }
+    tbody td {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--bm-border);
+      vertical-align: middle;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .badge-critical { background: #fde8ec; color: var(--t-red); }
+    .badge-high { background: #fff3e0; color: #E35205; }
+    .badge-medium { background: #fff9e6; color: #b8860b; }
+    .badge-low { background: #eaf4e2; color: var(--t-green); }
+    .badge-open { background: #e6f4fb; color: var(--t-blue); }
+    .badge-closed { background: #eaf4e2; color: var(--t-green); }
+    .badge-investigating { background: #fff3e0; color: #E35205; }
+    /* FORM */
+    .form-card {
+      background: var(--bm-surface);
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 32px;
+      max-width: 760px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media(max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--bm-steel);
+      font-weight: bold;
+    }
+    input, select, textarea {
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 14px;
+      padding: 10px 12px;
+      border: 1px solid var(--bm-border);
+      border-radius: var(--radius);
+      background: var(--bm-bg);
+      color: var(--bm-text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--bm-blue);
+      box-shadow: 0 0 0 2px rgba(0,38,58,0.15);
+    }
+    textarea { resize: vertical; min-height: 100px; }
+    .form-actions {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .btn-primary {
+      background: var(--bm-blue);
+      color: var(--bm-white);
+      border: none;
+      padding: 11px 28px;
+      border-radius: var(--radius);
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-primary:hover { background: var(--bm-craftsman); }
+    .btn-secondary {
+      background: var(--bm-white);
+      color: var(--bm-blue);
+      border: 1px solid var(--bm-border);
+      padding: 10px 24px;
+      border-radius: var(--radius);
+      font-family: 'URW DIN', Arial, sans-serif;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-secondary:hover { background: var(--bm-bg); }
+    .success-msg {
+      display: none;
+      background: #eaf4e2;
+      border: 1px solid var(--t-green);
+      color: var(--t-green);
+      border-radius: var(--radius);
+      padding: 12px 20px;
+      font-size: 14px;
+      margin-top: 16px;
+    }
+    /* LOG PAGE */
+    .log-toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .log-toolbar input, .log-toolbar select {
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+    .log-toolbar input { flex: 1; min-width: 180px; }
+    .btn-danger {
+      background: var(--t-red);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: var(--radius);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+    }
+    .btn-danger:hover { background: #a00a30; }
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      color: var(--bm-steel);
+      font-size: 14px;
+    }
+    .empty-state span {
+      display: block;
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bm-surface);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+      padding: 32px;
+      max-width: 520px;
+      width: 90%;
+      position: relative;
+    }
+    .modal h3 {
+      font-family: 'Industry Demi', Arial, sans-serif;
+      font-size: 16px;
+      color: var(--bm-blue);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 20px;
+      border-bottom: 2px solid var(--bm-orange);
+      padding-bottom: 10px;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 20px;
+      cursor: pointer;
+      color: var(--bm-steel);
+    }
+    .detail-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    .detail-label {
+      font-weight: bold;
+      color: var(--bm-steel);
+      min-width: 110px;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      padding-top: 2px;
+    }
+    .detail-value { color: var(--bm-text); }
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--bm-steel);
+      border-top: 1px solid var(--bm-border);
+      margin-top: 48px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo">
+    <div class="logo-mark">BM</div>
+    <div>
+      <div class="header-title">Barton Malow</div>
+      <div class="header-sub">Incident Reporting System</div>
+    </div>
+  </div>
+  <nav>
+    <button class="active" onclick="showPage('dashboard', this)">Dashboard</button>
+    <button onclick="showPage('report', this)">Report Incident</button>
+    <button onclick="showPage('log', this)">Incident Log</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="section-header">
+      <h2>Safety Dashboard</h2>
+      <p>Live overview of all reported incidents across all projects.</p>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Incidents</div>
+        <div class="kpi-value" id="kpi-total">0</div>
+      </div>
+      <div class="kpi-card red">
+        <div class="kpi-label">Critical</div>
+        <div class="kpi-value" id="kpi-critical">0</div>
+      </div>
+      <div class="kpi-card orange">
+        <div class="kpi-label">Open</div>
+        <div class="kpi-value" id="kpi-open">0</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-label">Closed</div>
+        <div class="kpi-value" id="kpi-closed">0</div>
+      </div>
+      <div class="kpi-card yellow">
+        <div class="kpi-label">This Month</div>
+        <div class="kpi-value" id="kpi-month">0</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Incidents by Type</div>
+        <canvas id="chartType" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Incidents by Severity</div>
+        <canvas id="chartSeverity" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-title">Incidents Over Time (Last 6 Months)</div>
+        <canvas id="chartTrend" height="220"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Status Breakdown</div>
+        <canvas id="chartStatus" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-card-header">Recent Incidents</div>
+      <div id="recent-table-wrap"></div>
+    </div>
+  </div>
+
+  <!-- REPORT FORM -->
+  <div id="page-report" class="page">
+    <div class="section-header">
+      <h2>Report an Incident</h2>
+      <p>Complete all required fields and submit. The incident will appear immediately in the dashboard and log.</p>
+    </div>
+    <div class="form-card">
+      <form id="incident-form" autocomplete="off">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="f-date">Date &amp; Time *</label>
+            <input type="datetime-local" id="f-date" required />
+          </div>
+          <div class="form-group">
+            <label for="f-project">Project / Site *</label>
+            <input type="text" id="f-project" placeholder="e.g. Detroit HQ Expansion" required />
+          </div>
+          <div class="form-group">
+            <label for="f-type">Incident Type *</label>
+            <select id="f-type" required>
+              <option value="">Select type…</option>
+              <option>Near Miss</option>
+              <option>First Aid</option>
+              <option>Recordable Injury</option>
+              <option>Property Damage</option>
+              <option>Environmental</option>
+              <option>Security</option>
+              <option>Fire / Explosion</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-severity">Severity *</label>
+            <select id="f-severity" required>
+              <option value="">Select severity…</option>
+              <option>Low</option>
+              <option>Medium</option>
+              <option>High</option>
+              <option>Critical</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="f-reporter">Reported By *</label>
+            <input type="text" id="f-reporter" placeholder="Full name" required />
+          </div>
+          <div class="form-group">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+              <option>Open</option>
+              <option>Investigating</option>
+              <option>Closed</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="f-title">Incident Title *</label>
+            <input type="text" id="f-title" placeholder="Brief title describing the incident" required />
+          </div>
+          <div class="form-group full">
+            <label for="f-desc">Description *</label>
+            <textarea id="f-desc" placeholder="Describe what happened, where, and any immediate actions taken…" required></textarea>
+          </div>
+          <div class="form-group full">
+            <label for="f-corrective">Corrective Actions</label>
+            <textarea id="f-corrective" placeholder="List corrective or preventive actions taken or planned…" style="min-height:70px"></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Submit Incident</button>
+          <button type="button" class="btn-secondary" onclick="resetForm()">Clear Form</button>
+        </div>
+        <div class="success-msg" id="success-msg">&#10003; Incident submitted successfully! View it in the Incident Log.</div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div id="page-log" class="page">
+    <div class="section-header">
+      <h2>Incident Log</h2>
+      <p>Search, filter, and review all submitted incidents.</p>
+    </div>
+    <div class="log-toolbar">
+      <input type="text" id="log-search" placeholder="Search incidents…" oninput="renderLog()" />
+      <select id="log-filter-type" onchange="renderLog()">
+        <option value="">All Types</option>
+        <option>Near Miss</option>
+        <option>First Aid</option>
+        <option>Recordable Injury</option>
+        <option>Property Damage</option>
+        <option>Environmental</option>
+        <option>Security</option>
+        <option>Fire / Explosion</option>
+        <option>Other</option>
+      </select>
+      <select id="log-filter-severity" onchange="renderLog()">
+        <option value="">All Severities</option>
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+        <option>Critical</option>
+      </select>
+      <select id="log-filter-status" onchange="renderLog()">
+        <option value="">All Statuses</option>
+        <option>Open</option>
+        <option>Investigating</option>
+        <option>Closed</option>
+      </select>
+    </div>
+    <div class="table-card">
+      <div id="log-table-wrap"></div>
+    </div>
+  </div>
+
+</main>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">&times;</button>
+    <h3>Incident Detail</h3>
+    <div id="modal-body"></div>
+    <div style="margin-top:20px;display:flex;gap:10px;">
+      <button class="btn-primary" id="modal-status-btn" onclick="cycleStatus()">Mark as Closed</button>
+      <button class="btn-danger" id="modal-delete-btn" onclick="deleteFromModal()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<footer>&#169; 2025 Barton Malow Company &mdash; Incident Reporting System &mdash; All Rights Reserved</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'bm_incidents_v1';
+let incidents = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let modalIndex = null;
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+}
+
+// Seed demo data if empty
+if (incidents.length === 0) {
+  const now = new Date();
+  const mo = (offset) => {
+    const d = new Date(now);
+    d.setMonth(d.getMonth() - offset);
+    return d.toISOString().slice(0,16);
+  };
+  incidents = [
+    { id: uid(), date: mo(5), project: 'Detroit HQ Expansion', type: 'Near Miss', severity: 'Medium', reporter: 'James Carter', status: 'Closed', title: 'Unsecured scaffolding plank', desc: 'A scaffolding plank was found unsecured on level 3. No injuries occurred.', corrective: 'All planks re-inspected and secured. Toolbox talk held.' },
+    { id: uid(), date: mo(5), project: 'Ann Arbor Medical Center', type: 'First Aid', severity: 'Low', reporter: 'Maria Lopez', status: 'Closed', title: 'Minor laceration on hand', desc: 'Worker sustained a minor cut while handling sheet metal.', corrective: 'Glove policy reinforced. First aid administered on site.' },
+    { id: uid(), date: mo(4), project: 'Detroit HQ Expansion', type: 'Property Damage', severity: 'High', reporter: 'Tom Nguyen', status: 'Closed', title: 'Crane struck overhead conduit', desc: 'Crane boom contacted overhead electrical conduit during lift operation.', corrective: 'Lift plan revised. Spotter required for all crane operations.' },
+    { id: uid(), date: mo(4), project: 'Lansing Warehouse', type: 'Near Miss', severity: 'Low', reporter: 'Sara Kim', status: 'Closed', title: 'Forklift near-miss in aisle', desc: 'Forklift operator nearly struck a pedestrian in an unmarked aisle.', corrective: 'Pedestrian lanes painted. Speed limit signs installed.' },
+    { id: uid(), date: mo(3), project: 'Ann Arbor Medical Center', type: 'Recordable Injury', severity: 'Critical', reporter: 'James Carter', status: 'Closed', title: 'Fall from elevation – Level 4', desc: 'Worker fell approximately 6 feet from an unguarded edge. Transported to hospital.', corrective: 'Guardrails installed on all open edges. OSHA 300 log updated.' },
+    { id: uid(), date: mo(3), project: 'Lansing Warehouse', type: 'Environmental', severity: 'Medium', reporter: 'Tom Nguyen', status: 'Investigating', title: 'Fuel spill near storm drain', desc: 'Approximately 5 gallons of diesel spilled near a storm drain during refueling.', corrective: 'Spill contained with absorbent material. Environmental team notified.' },
+    { id: uid(), date: mo(2), project: 'Detroit HQ Expansion', type: 'Near Miss', severity: 'High', reporter: 'Maria Lopez', status: 'Closed', title: 'Dropped tool from scaffold', desc: 'A wrench was dropped from scaffold level 5. No personnel below at the time.', corrective: 'Tool tethering policy enforced. Barricades extended below work zone.' },
+    { id: uid(), date: mo(2), project: 'Grand Rapids Office', type: 'Security', severity: 'Low', reporter: 'Sara Kim', status: 'Closed', title: 'Unauthorized site access', desc: 'An individual without a hard hat or badge was found on site.', corrective: 'Gate lock repaired. Security briefing held with all subcontractors.' },
+    { id: uid(), date: mo(1), project: 'Ann Arbor Medical Center', type: 'First Aid', severity: 'Low', reporter: 'James Carter', status: 'Open', title: 'Eye irritation from dust', desc: 'Worker reported eye irritation after concrete grinding without proper PPE.', corrective: 'PPE compliance check initiated. Safety glasses required in all zones.' },
+    { id: uid(), date: mo(1), project: 'Grand Rapids Office', type: 'Near Miss', severity: 'Medium', reporter: 'Tom Nguyen', status: 'Open', title: 'Unsecured load on flatbed', desc: 'Delivery truck arrived with improperly secured steel beams.', corrective: 'Delivery rejected. Vendor notified of load securement requirements.' },
+    { id: uid(), date: mo(0), project: 'Detroit HQ Expansion', type: 'Recordable Injury', severity: 'High', reporter: 'Maria Lopez', status: 'Investigating', title: 'Struck-by rebar bundle', desc: 'Worker was struck by a swinging rebar bundle during crane pick.', corrective: 'Crane pick zone exclusion enforced. Incident under investigation.' },
+    { id: uid(), date: mo(0), project: 'Lansing Warehouse', type: 'Near Miss', severity: 'Critical', reporter: 'Sara Kim', status: 'Open', title: 'Electrical panel left energized', desc: 'Electrical panel was found energized during scheduled maintenance window.', corrective: 'LOTO procedure audit initiated. All electricians re-trained.' },
+  ];
+  save();
+}
+
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+  if (id === 'log') renderLog();
+}
+
+// ─── CHARTS ─────────────────────────────────────────────────────────────────
+const COLORS = {
+  blue: '#00263A', orange: '#E35205', steel: '#4F758B', rebar: '#A5BAC9',
+  craftsman: '#264061', yellow: '#FFB71B', tblue: '#009ADE', green: '#6BA43A', red: '#C40D3C'
+};
+
+let chartInstances = {};
+
+function destroyChart(id) {
+  if (chartInstances[id]) { chartInstances[id].destroy(); delete chartInstances[id]; }
+}
+
+function drawBarChart(canvasId, labels, data, bgColors, title) {
+  destroyChart(canvasId);
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const max = Math.max(...data, 1);
+  const W = canvas.offsetWidth || 400;
+  const H = 220;
+  canvas.width = W;
+  canvas.height = H;
+  const padL = 36, padR = 16, padT = 16, padB = 48;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const barCount = labels.length;
+  const barW = Math.min(48, (chartW / barCount) * 0.6);
+  const gap = chartW / barCount;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  const steps = 4;
+  ctx.strokeStyle = '#e0e6ea';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= steps; i++) {
+    const y = padT + chartH - (i / steps) * chartH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = COLORS.steel;
+    ctx.font = '10px Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round((i / steps) * max), padL - 4, y + 3);
+  }
+
+  // Bars
+  labels.forEach((label, i) => {
+    const barH = data[i] === 0 ? 0 : Math.max(4, (data[i] / max) * chartH);
+    const x = padL + gap * i + gap / 2 - barW / 2;
+    const y = padT + chartH - barH;
+    ctx.fillStyle = bgColors[i % bgColors.length];
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, barW, barH, [3, 3, 0, 0]) : ctx.rect(x, y, barW, barH);
+    ctx.fill();
+
+    // Value label
+    if (data[i] > 0) {
+      ctx.fillStyle = COLORS.blue;
+      ctx.font = 'bold 11px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(data[i], x + barW / 2, y - 4);
+    }
+
+    // X label
+    ctx.fillStyle = COLORS.steel;
+    ctx.font = '10px Arial';
+    ctx.textAlign = 'center';
+    const words = label.split(' ');
+    if (words.length > 1 && barW < 50) {
+      ctx.fillText(words[0], x + barW / 2, padT + chartH + 14);
+      ctx.fillText(words.slice(1).join(' '), x + barW / 2, padT + chartH + 26);
+    } else {
+      ctx.fillText(label, x + barW / 2, padT + chartH + 16);
+    }
+  });
+
+  chartInstances[canvasId] = { destroy: () => {} };
+}
+
+function drawDonutChart(canvasId, labels, data, bgColors) {
+  destroyChart(canvasId);
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 400;
+  const H = 220;
+  canvas.width = W;
+  canvas.height = H;
+  const total = data.reduce((a, b) => a + b, 0);
+  if (total === 0) {
+    ctx.fillStyle = COLORS.rebar;
+    ctx.font = '13px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('No data yet', W / 2, H / 2);
+    chartInstances[canvasId] = { destroy: () => {} };
+    return;
+  }
+  const cx = W * 0.38, cy = H / 2, r = Math.min(cx, cy) - 16, innerR = r * 0.55;
+  let startAngle = -Math.PI / 2;
+  data.forEach((val, i) => {
+    if (val === 0) return;
+    const slice = (val / total) * 2 * Math.PI;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, startAngle, startAngle + slice);
+    ctx.closePath();
+    ctx.fillStyle = bgColors[i % bgColors.length];
+    ctx.fill();
+    startAngle += slice;
+  });
+  // Inner hole
+  ctx.beginPath();
+  ctx.arc(cx, cy, innerR, 0, 2 * Math.PI);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+  // Center text
+  ctx.fillStyle = COLORS.blue;
+  ctx.font = 'bold 22px Arial';
+  ctx.textAlign = 'center';
+  ctx.fillText(total, cx, cy + 4);
+  ctx.fillStyle = COLORS.steel;
+  ctx.font = '10px Arial';
+  ctx.fillText('TOTAL', cx, cy + 18);
+  // Legend
+  const legendX = W * 0.72;
+  let legendY = cy - (labels.length * 18) / 2 + 4;
+  labels.forEach((label, i) => {
+    if (data[i] === 0) return;
+    ctx.fillStyle = bgColors[i % bgColors.length];
+    ctx.fillRect(legendX - 14, legendY - 9, 10, 10);
+    ctx.fillStyle = COLORS.blue;
+    ctx.font = '11px Arial';
+    ctx.textAlign = 'left';
+    ctx.fillText(label + ' (' + data[i] + ')', legendX, legendY);
+    legendY += 20;
+  });
+  chartInstances[canvasId] = { destroy: () => {} };
+}
+
+function drawLineChart(canvasId, labels, data) {
+  destroyChart(canvasId);
+  const canvas = document.getElementById(canvasId);
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || 400;
+  const H = 220;
+  canvas.width = W;
+  canvas.height = H;
+  const padL = 36, padR = 16, padT = 20, padB = 36;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+  const max = Math.max(...data, 1);
+  const steps = 4;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid
+  ctx.strokeStyle = '#e0e6ea';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= steps; i++) {
+    const y = padT + chartH - (i / steps) * chartH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+    ctx.fillStyle = COLORS.steel;
+    ctx.font = '10px Arial';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.round((i / steps) * max), padL - 4, y + 3);
+  }
+
+  // Area fill
+  const pts = data.map((v, i) => ({
+    x: padL + (i / (labels.length - 1 || 1)) * chartW,
+    y: padT + chartH - (v / max) * chartH
+  }));
+
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, padT + chartH);
+  pts.forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(pts[pts.length - 1].x, padT + chartH);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(0,38,58,0.08)';
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.strokeStyle = COLORS.blue;
+  ctx.lineWidth = 2.5;
+  pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+  ctx.stroke();
+
+  // Dots
+  pts.forEach((p, i) => {
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, 2 * Math.PI);
+    ctx.fillStyle = COLORS.orange;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    // value
+    ctx.fillStyle = COLORS.blue;
+    ctx.font = 'bold 10px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(data[i], p.x, p.y - 8);
+    // label
+    ctx.fillStyle = COLORS.steel;
+    ctx.font = '10px Arial';
+    ctx.fillText(labels[i], p.x, padT + chartH + 16);
+  });
+
+  chartInstances[canvasId] = { destroy: () => {} };
+}
+
+// ─── DASHBOARD ───────────────────────────────────────────────────────────────
+function renderDashboard() {
+  const total = incidents.length;
+  const critical = incidents.filter(i => i.severity === 'Critical').length;
+  const open = incidents.filter(i => i.status === 'Open').length;
+  const closed = incidents.filter(i => i.status === 'Closed').length;
+  const now = new Date();
+  const thisMonth = incidents.filter(i => {
+    const d = new Date(i.date);
+    return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+  }).length;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-critical').textContent = critical;
+  document.getElementById('kpi-open').textContent = open;
+  document.getElementById('kpi-closed').textContent = closed;
+  document.getElementById('kpi-month').textContent = thisMonth;
+
+  // Type chart
+  const types = ['Near Miss','First Aid','Recordable Injury','Property Damage','Environmental','Security','Fire / Explosion','Other'];
+  const typeData = types.map(t => incidents.filter(i => i.type === t).length);
+  const typeColors = [COLORS.blue, COLORS.tblue, COLORS.red, COLORS.orange, COLORS.green, COLORS.craftsman, COLORS.yellow, COLORS.steel];
+  drawBarChart('chartType', types.map(t => t.split(' ')[0]), typeData, typeColors);
+
+  // Severity chart
+  const sevs = ['Low','Medium','High','Critical'];
+  const sevData = sevs.map(s => incidents.filter(i => i.severity === s).length);
+  const sevColors = [COLORS.green, COLORS.yellow, COLORS.orange, COLORS.red];
+  drawBarChart('chartSeverity', sevs, sevData, sevColors);
+
+  // Trend (last 6 months)
+  const monthLabels = [];
+  const monthData = [];
+  for (let m = 5; m >= 0; m--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - m, 1);
+    monthLabels.push(d.toLocaleString('default', { month: 'short' }));
+    monthData.push(incidents.filter(i => {
+      const id = new Date(i.date);
+      return id.getMonth() === d.getMonth() && id.getFullYear() === d.getFullYear();
+    }).length);
+  }
+  drawLineChart('chartTrend', monthLabels, monthData);
+
+  // Status donut
+  const statuses = ['Open','Investigating','Closed'];
+  const statusData = statuses.map(s => incidents.filter(i => i.status === s).length);
+  drawDonutChart('chartStatus', statuses, statusData, [COLORS.tblue, COLORS.orange, COLORS.green]);
+
+  // Recent table (last 6)
+  const recent = [...incidents].sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,6);
+  renderTableInto('recent-table-wrap', recent, false);
+}
+
+// ─── LOG ─────────────────────────────────────────────────────────────────────
+function renderLog() {
+  const search = document.getElementById('log-search').value.toLowerCase();
+  const fType = document.getElementById('log-filter-type').value;
+  const fSev = document.getElementById('log-filter-severity').value;
+  const fStat = document.getElementById('log-filter-status').value;
+
+  let filtered = [...incidents].sort((a,b) => new Date(b.date)-new Date(a.date));
+  if (fType) filtered = filtered.filter(i => i.type === fType);
+  if (fSev) filtered = filtered.filter(i => i.severity === fSev);
+  if (fStat) filtered = filtered.filter(i => i.status === fStat);
+  if (search) filtered = filtered.filter(i =>
+    i.title.toLowerCase().includes(search) ||
+    i.project.toLowerCase().includes(search) ||
+    i.reporter.toLowerCase().includes(search) ||
+    i.desc.toLowerCase().includes(search)
+  );
+
+  renderTableInto('log-table-wrap', filtered, true);
+}
+
+function renderTableInto(containerId, rows, showAll) {
+  const wrap = document.getElementById(containerId);
+  if (rows.length === 0) {
+    wrap.innerHTML = '<div class="empty-state"><span>&#128203;</span>No incidents found.</div>';
+    return;
+  }
+  let html = '<table><thead><tr>';
+  html += '<th>Date</th><th>Project</th><th>Title</th><th>Type</th><th>Severity</th><th>Status</th><th>Reporter</th><th></th>';
+  html += '</tr></thead><tbody>';
+  rows.forEach((inc, idx) => {
+    const realIdx = incidents.indexOf(inc);
+    html += `<tr>`;
+    html += `<td>${formatDate(inc.date)}</td>`;
+    html += `<td>${esc(inc.project)}</td>`;
+    html += `<td>${esc(inc.title)}</td>`;
+    html += `<td>${esc(inc.type)}</td>`;
+    html += `<td><span class="badge badge-${inc.severity.toLowerCase()}">${esc(inc.severity)}</span></td>`;
+    html += `<td><span class="badge badge-${inc.status.toLowerCase().replace(' ','-')}">${esc(inc.status)}</span></td>`;
+    html += `<td>${esc(inc.reporter)}</td>`;
+    html += `<td><button class="btn-secondary" style="padding:4px 12px;font-size:11px" onclick="openModal(${realIdx})">View</button></td>`;
+    html += `</tr>`;
+  });
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+// ─── FORM ────────────────────────────────────────────────────────────────────
+// Set default datetime to now
+window.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  document.getElementById('f-date').value = local;
+  renderDashboard();
+});
+
+document.getElementById('incident-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const inc = {
+    id: uid(),
+    date: document.getElementById('f-date').value,
+    project: document.getElementById('f-project').value.trim(),
+    type: document.getElementById('f-type').value,
+    severity: document.getElementById('f-severity').value,
+    reporter: document.getElementById('f-reporter').value.trim(),
+    status: document.getElementById('f-status').value,
+    title: document.getElementById('f-title').value.trim(),
+    desc: document.getElementById('f-desc').value.trim(),
+    corrective: document.getElementById('f-corrective').value.trim()
+  };
+  incidents.unshift(inc);
+  save();
+  const msg = document.getElementById('success-msg');
+  msg.style.display = 'block';
+  setTimeout(() => { msg.style.display = 'none'; }, 4000);
+  this.reset();
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  document.getElementById('f-date').value = local;
+});
+
+function resetForm() {
+  document.getElementById('incident-form').reset();
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+  document.getElementById('f-date').value = local;
+  document.getElementById('success-msg').style.display = 'none';
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+function openModal(idx) {
+  modalIndex = idx;
+  const inc = incidents[idx];
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value">${formatDate(inc.date)}</span></div>
+    <div class="detail-row"><span class="detail-label">Project</span><span class="detail-value">${esc(inc.project)}</span></div>
+    <div class="detail-row"><span class="detail-label">Type</span><span class="detail-value">${esc(inc.type)}</span></div>
+    <div class="detail-row"><span class="detail-label">Severity</span><span class="detail-value"><span class="badge badge-${inc.severity.toLowerCase()}">${esc(inc.severity)}</span></span></div>
+    <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="badge badge-${inc.status.toLowerCase().replace(' ','-')}">${esc(inc.status)}</span></span></div>
+    <div class="detail-row"><span class="detail-label">Reporter</span><span class="detail-value">${esc(inc.reporter)}</span></div>
+    <div class="detail-row"><span class="detail-label">Title</span><span class="detail-value">${esc(inc.title)}</span></div>
+    <div class="detail-row"><span class="detail-label">Description</span><span class="detail-value">${esc(inc.desc)}</span></div>
+    ${inc.corrective ? `<div class="detail-row"><span class="detail-label">Corrective</span><span class="detail-value">${esc(inc.corrective)}</span></div>` : ''}
+  `;
+  const statusBtn = document.getElementById('modal-status-btn');
+  if (inc.status === 'Closed') {
+    statusBtn.textContent = 'Reopen';
+  } else if (inc.status === 'Open') {
+    statusBtn.textContent = 'Mark Investigating';
+  } else {
+    statusBtn.textContent = 'Mark as Closed';
+  }
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+}
+function closeModalDirect() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalIndex = null;
+}
+
+function cycleStatus() {
+  if (modalIndex === null) return;
+  const inc = incidents[modalIndex];
+  if (inc.status === 'Open') inc.status = 'Investigating';
+  else if (inc.status === 'Investigating') inc.status = 'Closed';
+  else inc.status = 'Open';
+  save();
+  openModal(modalIndex);
+  renderLog();
+  renderDashboard();
+}
+
+function deleteFromModal() {
+  if (modalIndex === null) return;
+  if (!confirm('Delete this incident? This cannot be undone.')) return;
+  incidents.splice(modalIndex, 1);
+  save();
+  closeModalDirect();
+  renderLog();
+  renderDashboard();
+}
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+function formatDate(str) {
+  if (!str) return '';
+  const d = new Date(str);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) +
+    ' ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+}
+function esc(str) {
+  if (!str) return '';
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
